@@ -1,0 +1,98 @@
+{
+  "full": {
+    "total": 36,
+    "avg_score": 0.75,
+    "score2_rate": 0.3611,
+    "score1_rate": 0.0278,
+    "score0_rate": 0.6111,
+    "citation_rate": 0.6111,
+    "refused_rate": 0.3889,
+    "avg_latency_ms": 4067.51,
+    "by_type": {
+      "comparison": {
+        "n": 5,
+        "avg_score": 0.0
+      },
+      "line_category": {
+        "n": 8,
+        "avg_score": 0.125
+      },
+      "line_stat": {
+        "n": 4,
+        "avg_score": 0.0
+      },
+      "profile": {
+        "n": 15,
+        "avg_score": 1.7333
+      },
+      "region": {
+        "n": 4,
+        "avg_score": 0.0
+      }
+    }
+  },
+  "bm25_only": {
+    "total": 36,
+    "avg_score": 1.0,
+    "score2_rate": 0.4444,
+    "score1_rate": 0.1111,
+    "score0_rate": 0.4444,
+    "citation_rate": 0.9167,
+    "refused_rate": 0.0833,
+    "avg_latency_ms": 2447.7,
+    "by_type": {
+      "comparison": {
+        "n": 5,
+        "avg_score": 0.0
+      },
+      "line_category": {
+        "n": 8,
+        "avg_score": 1.375
+      },
+      "line_stat": {
+        "n": 4,
+        "avg_score": 0.0
+      },
+      "profile": {
+        "n": 15,
+        "avg_score": 1.6
+      },
+      "region": {
+        "n": 4,
+        "avg_score": 0.25
+      }
+    }
+  },
+  "pure_llm": {
+    "total": 36,
+    "avg_score": 0.3889,
+    "score2_rate": 0.1667,
+    "score1_rate": 0.0556,
+    "score0_rate": 0.7778,
+    "citation_rate": 0.0,
+    "refused_rate": 0.0,
+    "avg_latency_ms": 1891.38,
+    "by_type": {
+      "comparison": {
+        "n": 5,
+        "avg_score": 0.0
+      },
+      "line_category": {
+        "n": 8,
+        "avg_score": 1.5
+      },
+      "line_stat": {
+        "n": 4,
+        "avg_score": 0.0
+      },
+      "profile": {
+        "n": 15,
+        "avg_score": 0.1333
+      },
+      "region": {
+        "n": 4,
+        "avg_score": 0.0
+      }
+    }
+  }
+}

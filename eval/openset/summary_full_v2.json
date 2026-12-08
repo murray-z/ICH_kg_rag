@@ -1,0 +1,32 @@
+{
+  "total": 36,
+  "avg_score": 1.6111,
+  "score2_rate": 0.7778,
+  "score1_rate": 0.0556,
+  "score0_rate": 0.1667,
+  "citation_rate": 1.0,
+  "refused_rate": 0.0,
+  "avg_latency_ms": 3453.03,
+  "by_type": {
+    "comparison": {
+      "n": 5,
+      "avg_score": 1.6
+    },
+    "line_category": {
+      "n": 8,
+      "avg_score": 1.25
+    },
+    "line_stat": {
+      "n": 4,
+      "avg_score": 2
+    },
+    "profile": {
+      "n": 15,
+      "avg_score": 1.6
+    },
+    "region": {
+      "n": 4,
+      "avg_score": 2
+    }
+  }
+}

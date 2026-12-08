@@ -1,0 +1,89 @@
+{
+  "full": {
+    "total": 20,
+    "refused": 17,
+    "refusal_rate": 0.85,
+    "answered": 3,
+    "answered_rate": 0.15,
+    "by_type": {
+      "fake_inheritor": {
+        "n": 4,
+        "refusal_rate": 1.0
+      },
+      "fake_line": {
+        "n": 3,
+        "refusal_rate": 0.6667
+      },
+      "fake_project": {
+        "n": 8,
+        "refusal_rate": 0.75
+      },
+      "fake_region": {
+        "n": 3,
+        "refusal_rate": 1.0
+      },
+      "missing_attr": {
+        "n": 2,
+        "refusal_rate": 1.0
+      }
+    }
+  },
+  "no_selfcheck": {
+    "total": 20,
+    "refused": 17,
+    "refusal_rate": 0.85,
+    "answered": 3,
+    "answered_rate": 0.15,
+    "by_type": {
+      "fake_inheritor": {
+        "n": 4,
+        "refusal_rate": 1.0
+      },
+      "fake_line": {
+        "n": 3,
+        "refusal_rate": 0.6667
+      },
+      "fake_project": {
+        "n": 8,
+        "refusal_rate": 0.75
+      },
+      "fake_region": {
+        "n": 3,
+        "refusal_rate": 1.0
+      },
+      "missing_attr": {
+        "n": 2,
+        "refusal_rate": 1.0
+      }
+    }
+  },
+  "pure_llm": {
+    "total": 20,
+    "refused": 0,
+    "refusal_rate": 0.0,
+    "answered": 20,
+    "answered_rate": 1.0,
+    "by_type": {
+      "fake_inheritor": {
+        "n": 4,
+        "refusal_rate": 0.0
+      },
+      "fake_line": {
+        "n": 3,
+        "refusal_rate": 0.0
+      },
+      "fake_project": {
+        "n": 8,
+        "refusal_rate": 0.0
+      },
+      "fake_region": {
+        "n": 3,
+        "refusal_rate": 0.0
+      },
+      "missing_attr": {
+        "n": 2,
+        "refusal_rate": 0.0
+      }
+    }
+  }
+}

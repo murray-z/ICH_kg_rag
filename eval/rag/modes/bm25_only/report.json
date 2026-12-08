@@ -1,0 +1,37 @@
+{
+  "mode": "bm25_only",
+  "total": 100,
+  "answered": 100,
+  "refused": 0,
+  "answer_accuracy": 0.0,
+  "answer_contains_rate": 0.7,
+  "citation_rate": 1.0,
+  "entity_grounding_rate": 0.85,
+  "entity_hit_rate": 0.85,
+  "avg_latency_ms": 63.03,
+  "generators": {
+    "template": 100
+  },
+  "by_type": {
+    "project_batch": {
+      "total": 10,
+      "answered": 10,
+      "answer_accuracy": 0.0,
+      "citation_rate": 1.0,
+      "entity_grounding_rate": 0.2
+    },
+    "project_category": {
+      "total": 90,
+      "answered": 90,
+      "answer_accuracy": 0.0,
+      "citation_rate": 1.0,
+      "entity_grounding_rate": 0.9222
+    }
+  },
+  "acceptance": {
+    "all_answered": true,
+    "citation_rate_100": true,
+    "entity_grounding_100": false,
+    "pass": false
+  }
+}

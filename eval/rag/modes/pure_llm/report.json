@@ -1,0 +1,37 @@
+{
+  "mode": "pure_llm",
+  "total": 100,
+  "answered": 100,
+  "refused": 0,
+  "answer_accuracy": 0.59,
+  "answer_contains_rate": 0.75,
+  "citation_rate": 0.0,
+  "entity_grounding_rate": 0.0,
+  "entity_hit_rate": 0.0,
+  "avg_latency_ms": 460.62,
+  "generators": {
+    "llm": 100
+  },
+  "by_type": {
+    "project_batch": {
+      "total": 10,
+      "answered": 10,
+      "answer_accuracy": 0.2,
+      "citation_rate": 0.0,
+      "entity_grounding_rate": 0.0
+    },
+    "project_category": {
+      "total": 90,
+      "answered": 90,
+      "answer_accuracy": 0.6333,
+      "citation_rate": 0.0,
+      "entity_grounding_rate": 0.0
+    }
+  },
+  "acceptance": {
+    "all_answered": true,
+    "citation_rate_100": false,
+    "entity_grounding_100": false,
+    "pass": false
+  }
+}

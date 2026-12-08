@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -24,13 +25,17 @@ from .index import (
     normalize_name,
     tokenize,
 )
-from .llm import DashScopeLLM, Generation, QueryPlan
+from .llm import DashScopeLLM, Generation, LLMError, QueryPlan
 
 OUT_DIR = ROOT / "eval" / "rag"
 QUESTIONS_PATH = ROOT / "eval" / "questions" / "questions.jsonl"
 
 RRF_K = 60
 MIN_TEXT_SCORE = 1.0
+CATEGORIES = (
+    "民间文学", "传统音乐", "传统舞蹈", "传统戏剧", "曲艺",
+    "传统体育、游艺与杂技", "传统美术", "传统技艺", "传统医药", "民俗",
+)
 
 # 开放问题相关性校验时忽略的通用词，避免仅凭“项目/文化/上的”等词拼凑答案。
 STOP_TERMS = {
@@ -182,9 +187,16 @@ class RagPipeline:
         text_index: BM25Index | None = None,
         llm: DashScopeLLM | None = None,
         use_llm: bool | None = None,
+        mode: str = "full",
     ) -> None:
+        if mode not in {
+            "full", "kg_only", "bm25_only", "no_linked",
+            "no_selfcheck", "no_numeric", "pure_llm",
+        }:
+            raise ValueError(f"未知评测模式：{mode}")
         settings = settings or load_settings()
         self.settings = settings
+        self.mode = mode
         self.graph = graph or GraphIndex(settings)
         self.text_index = text_index if text_index is not None else build_text_index(settings)
         if llm is None and use_llm:
@@ -193,30 +205,43 @@ class RagPipeline:
             use_llm = bool(llm is not None and llm.available)
         self.llm = llm
         self.use_llm = bool(use_llm and llm is not None and llm.available)
+        # 线路到项目的反向索引，供线路统计、类别列举和区域分布查询使用。
+        self._line_projects: dict[str, list[str]] = {}
+        for project_id in self.graph.projects:
+            for line in self.graph.project_lines(project_id):
+                self._line_projects.setdefault(line.get("node_id", ""), []).append(project_id)
 
     # ---- 对外接口 ---------------------------------------------------------
 
     def answer(self, question: str, *, use_llm: bool | None = None) -> Answer:
         started = time.perf_counter()
+        if self.mode == "pure_llm":
+            return self._answer_pure(question, started)
         llm_on = self.use_llm if use_llm is None else bool(
             use_llm and self.llm is not None and self.llm.available
         )
         query = understand(question)
+        aggregate = self._aggregate_citations(question) if query.kind == "open" else []
 
         fact: Fact | None = None
         plan: QueryPlan | None = None
         generator = "template"
         explanation = ""
 
-        if query.kind != "open":
+        if self.mode != "bm25_only" and query.kind != "open":
             fact = self._answer_fact(query)
-        if fact is None and llm_on:
+        if fact is None and llm_on and not aggregate and self.mode != "bm25_only":
             plan = self._plan_with_llm(question)
             if plan is not None and plan.intent != "open":
                 fact = self._fact_from_plan(plan)
 
-        search_query = plan.rewritten_query if plan and plan.rewritten_query else question
-        text_hits = self.text_index.search(search_query, top_k=8)
+        search_query = question
+        if plan is not None and plan.intent != "open" and plan.rewritten_query:
+            search_query = plan.rewritten_query
+        text_hits = (
+            [] if self.mode == "kg_only"
+            else self.text_index.search(search_query, top_k=8)
+        )
 
         if fact is not None:
             citations = self._dedupe(fact.citations)
@@ -230,13 +255,18 @@ class RagPipeline:
                 explanation = self._explain_with_llm(question, citations)
                 if explanation:
                     generator = "llm"
-        elif query.kind != "open" or (plan is not None and plan.intent != "open"):
+        elif self.mode != "bm25_only" and query.kind != "open" and not aggregate:
             # 结构化意图已识别但实体未链接：按“无证据拒答”处理。
             answer_text, citations = "", []
             question_type = plan.intent if plan is not None else query.kind
             confidence = 0.0
         else:
-            linked = self._linked_citations(question) if llm_on or not text_hits else []
+            if self.mode in {"bm25_only", "no_linked"}:
+                linked = []
+            else:
+                linked = aggregate + (
+                    self._linked_citations(question) if llm_on or not text_hits else []
+                )
             answer_text, citations, generator = self._answer_open(
                 question, text_hits, linked, llm_on
             )
@@ -252,7 +282,10 @@ class RagPipeline:
             explanation = ""
             confidence = 0.0
 
-        verified = self._self_check(answer_text, citations, question_type) if not refused else True
+        verified = (
+            True if refused or self.mode == "no_selfcheck"
+            else self._self_check(answer_text, citations, question_type)
+        )
         if not verified:
             answer_text = "现有公开证据不足以支撑该答案，已拒绝作答。"
             citations = []
@@ -276,6 +309,37 @@ class RagPipeline:
         )
         self._label(answer)
         return answer
+
+    def _answer_pure(self, question: str, started: float) -> Answer:
+        """纯大模型基线：不使用图谱或文本检索，也不产出引用。"""
+        text = ""
+        if self.llm is not None and self.llm.available:
+            try:
+                text = self.llm.chat(
+                    [
+                        {
+                            "role": "system",
+                            "content": "你是非物质文化遗产领域的问答助手。"
+                            "请直接、简洁地回答用户问题，不要输出引用标记。",
+                        },
+                        {"role": "user", "content": question},
+                    ],
+                    temperature=0.0,
+                    max_tokens=300,
+                ).strip()
+            except LLMError:
+                text = ""
+        return Answer(
+            question=question,
+            answer=text or "大模型未返回有效答案。",
+            citations=[],
+            refused=not bool(text),
+            verified=False,
+            question_type=understand(question).kind,
+            confidence=0.5 if text else 0.0,
+            latency_ms=round((time.perf_counter() - started) * 1000, 2),
+            generator="llm" if text else "template",
+        )
 
     # ---- 结构化问题 -------------------------------------------------------
 
@@ -570,9 +634,9 @@ class RagPipeline:
         hits: list[tuple[float, Chunk]],
         linked: list[Citation],
     ) -> list[Citation]:
-        context: list[Citation] = self._dedupe(linked)[:5]
+        context: list[Citation] = self._dedupe(linked)[:4]
         for score, chunk in hits:
-            if score < MIN_TEXT_SCORE or len(context) >= 8:
+            if score < MIN_TEXT_SCORE or len(context) >= 10:
                 continue
             if not self._relevant(question, chunk):
                 continue
@@ -604,6 +668,91 @@ class RagPipeline:
             if len(citations) >= 10:
                 break
         return self._dedupe(citations)[:10]
+
+    def _aggregate_citations(self, question: str) -> list[Citation]:
+        """线路统计、类别列举、区域分布和双项目对比的聚合证据。"""
+        line = None
+        for node in self.graph.nodes.values():
+            if node.get("node_type") == "蜀道线路" and node.get("name") in question:
+                line = node
+                break
+
+        # 双项目对比：把两个项目的批次、年份和地区放进同一条证据。
+        pair = re.search(r"《([^》]+)》和《([^》]+)》", question)
+        if pair:
+            rows = []
+            for name in pair.groups():
+                row = next(
+                    (r for r in self.graph.projects.values() if r.get("name") == name), None
+                )
+                rows.append(row)
+            if all(rows):
+                parts = []
+                for row in rows:
+                    regions = [
+                        item.get("raw", "")
+                        for item in (row.get("regions") or [])
+                        if item.get("raw")
+                    ]
+                    parts.append(
+                        f"《{row.get('name')}》为{row.get('batch', '')}"
+                        f"（{row.get('batch_year', '')}年），申报地区为"
+                        f"{regions[0] if regions else '未标注'}"
+                    )
+                project_id = next(
+                    (pid for pid, row in self.graph.projects.items()
+                     if row.get("name") == rows[0].get("name")),
+                    "",
+                )
+                node = self.graph.nodes.get(
+                    project_id,
+                    {"node_id": project_id, "node_type": "非遗项目", "name": rows[0].get("name", "")},
+                )
+                return [self._node_citation(node, "；".join(parts) + "。", "aggregate_compare")]
+
+        if line is None:
+            return []
+        line_name = line.get("name", "")
+        rows = [
+            self.graph.projects[pid]
+            for pid in self._line_projects.get(line.get("node_id", ""), [])
+            if pid in self.graph.projects
+        ]
+        if not rows:
+            return []
+
+        category = next((item for item in CATEGORIES if item in question), "")
+        if category and any(key in question for key in ("列举", "有哪些", "哪些")):
+            names = [row.get("name", "") for row in rows if row.get("category") == category][:5]
+            if names:
+                evidence = f"{line_name}沿线的{category}类项目包括：{'、'.join(names)}。"
+                return [self._node_citation(line, evidence, "aggregate_category")]
+
+        if any(key in question for key in ("分布", "地区", "哪里")):
+            regions = Counter(
+                (row.get("regions") or [{}])[0].get("raw", "")
+                for row in rows
+                if (row.get("regions") or [{}])[0].get("raw")
+            )
+            top = regions.most_common(3)
+            evidence = f"{line_name}沿线项目主要分布在" + "、".join(
+                f"{name}（{count}项）" for name, count in top
+            ) + "。"
+            return [self._node_citation(line, evidence, "aggregate_region")]
+
+        if any(key in question for key in ("多少", "数量", "几个", "最多")):
+            counts = Counter(row.get("category", "") for row in rows)
+            top_category, top_count = counts.most_common(1)[0]
+            examples = [
+                row.get("name", "") for row in rows if row.get("category") == top_category
+            ][:4]
+            evidence = (
+                f"{line_name}共关联{len(rows)}个非遗项目，其中{top_category}类最多，"
+                f"共{top_count}项，代表项目有{'、'.join(examples)}。"
+            )
+            return [self._node_citation(line, evidence, "aggregate_stat")]
+
+        return []
 
     def _context_citations(self, node: dict) -> list[Citation]:
         node_id = node.get("node_id", "")
@@ -797,7 +946,7 @@ class RagPipeline:
             return False
         # 数字（年份、批次、数量）必须能在引用证据中找到，抑制改数字式幻觉。
         numbers = set(re.findall(r"\d{4}(?:年)?|\d+(?:\.\d+)?%?", cleaned))
-        if numbers:
+        if numbers and self.mode != "no_numeric":
             evidence_text = " ".join(evidence)
             if any(number.rstrip("年") not in evidence_text for number in numbers):
                 return False
@@ -937,10 +1086,12 @@ def evaluate(
     output_dir: Path | None = None,
     limit: int | None = None,
     use_llm: bool = False,
+    mode: str = "full",
 ) -> dict[str, Any]:
     settings = settings or load_settings()
-    output_dir = output_dir or OUT_DIR
-    pipeline = RagPipeline(settings, use_llm=use_llm)
+    if output_dir is None:
+        output_dir = OUT_DIR if mode == "full" else OUT_DIR / "modes" / mode
+    pipeline = RagPipeline(settings, use_llm=use_llm, mode=mode)
     questions = [
         json.loads(line)
         for line in QUESTIONS_PATH.read_text(encoding="utf-8").splitlines()
@@ -963,6 +1114,9 @@ def evaluate(
                 "predicted_answer": result.answer,
                 "answer_correct": _normalize_answer(result.answer)
                 == _normalize_answer(question.get("answer", "")),
+                "answer_contains": bool(_normalize_answer(question.get("answer", "")))
+                and _normalize_answer(question.get("answer", ""))
+                in _normalize_answer(result.answer),
                 "expected_entities": sorted(expected),
                 "evidence_entities": sorted(got),
                 "entity_grounded": bool(expected) and expected <= got,
@@ -992,6 +1146,7 @@ def evaluate(
     grounded = [row for row in rows if row["entity_grounded"]]
     hit = [row for row in rows if row["entity_hit"]]
     correct = [row for row in rows if row["answer_correct"]]
+    contains = [row for row in rows if row["answer_contains"]]
 
     by_type: dict[str, dict[str, Any]] = {}
     for question_type in sorted({row["question_type"] for row in rows}):
@@ -1019,10 +1174,12 @@ def evaluate(
         return round(count / total, 4) if total else 0.0
 
     report = {
+        "mode": mode,
         "total": total,
         "answered": len(answered),
         "refused": total - len(answered),
         "answer_accuracy": ratio(len(correct)),
+        "answer_contains_rate": ratio(len(contains)),
         "citation_rate": ratio(len(cited)),
         "entity_grounding_rate": ratio(len(grounded)),
         "entity_hit_rate": ratio(len(hit)),

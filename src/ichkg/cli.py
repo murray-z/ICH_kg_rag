@@ -102,7 +102,11 @@ def _cmd_ask(args: argparse.Namespace) -> int:
 def _cmd_rag(args: argparse.Namespace) -> int:
     from .rag.pipeline import evaluate
 
-    report = evaluate(limit=args.limit, use_llm=getattr(args, "llm", False))
+    report = evaluate(
+        limit=args.limit,
+        use_llm=getattr(args, "llm", False),
+        mode=getattr(args, "mode", "full"),
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["acceptance"]["pass"] else 1
 
@@ -150,6 +154,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--llm",
         action="store_true",
         help="启用百炼大模型（默认离线可复现；大规模评测建议保持关闭）",
+    )
+    rag.add_argument(
+        "--mode",
+        default="full",
+        choices=[
+            "full", "kg_only", "bm25_only", "no_linked",
+            "no_selfcheck", "no_numeric", "pure_llm",
+        ],
+        help="评测模式：完整流程或单模块消融/基线",
     )
 
     serve = sub.add_parser("serve", help="启动 HTTP 服务")

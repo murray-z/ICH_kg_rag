@@ -1,40 +1,21 @@
 {
-  "total": 435,
-  "answered": 435,
+  "mode": "full",
+  "total": 100,
+  "answered": 100,
   "refused": 0,
   "answer_accuracy": 1.0,
+  "answer_contains_rate": 1.0,
   "citation_rate": 1.0,
   "entity_grounding_rate": 1.0,
   "entity_hit_rate": 1.0,
-  "avg_latency_ms": 62.98,
+  "avg_latency_ms": 63.62,
   "generators": {
-    "template": 435
+    "template": 100
   },
   "by_type": {
-    "comparison_year": {
-      "total": 16,
-      "answered": 16,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "cross_level": {
-      "total": 50,
-      "answered": 50,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "inheritor_project": {
-      "total": 80,
-      "answered": 80,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
     "project_batch": {
-      "total": 19,
-      "answered": 19,
+      "total": 10,
+      "answered": 10,
       "answer_accuracy": 1.0,
       "citation_rate": 1.0,
       "entity_grounding_rate": 1.0
@@ -42,41 +23,6 @@
     "project_category": {
       "total": 90,
       "answered": 90,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "project_inheritors": {
-      "total": 25,
-      "answered": 25,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "project_region": {
-      "total": 70,
-      "answered": 70,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "project_year": {
-      "total": 40,
-      "answered": 40,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "region_count": {
-      "total": 20,
-      "answered": 20,
-      "answer_accuracy": 1.0,
-      "citation_rate": 1.0,
-      "entity_grounding_rate": 1.0
-    },
-    "shudao_line": {
-      "total": 25,
-      "answered": 25,
       "answer_accuracy": 1.0,
       "citation_rate": 1.0,
       "entity_grounding_rate": 1.0
