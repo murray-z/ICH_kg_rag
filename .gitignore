@@ -1,0 +1,46 @@
+# 数据与运行产物
+data/raw/
+data/interim/
+data/processed/
+data/snapshots/
+data/*.db
+eval/results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# 环境与本地配置
+.env
+.env.*
+!.env.example
+
+# 系统与编辑器
+.DS_Store
+.vscode/
+.idea/
+.trae/
+.screenshots/
+
+# 日志与测试产物
+*.log
+.coverage
+htmlcov/
+build/
+dist/
+
+# 本地文档与论文（不纳入公开仓库）
+doc/
+
+# 证书与密钥
+*.pem
+*.key
+*.p12
+
+# 前端
+web/node_modules/
+web/dist/
+web/.vite/

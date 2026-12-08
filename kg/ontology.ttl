@@ -1,0 +1,161 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix shudao: <https://ichkg.example.org/shudao#> .
+
+<https://ichkg.example.org/shudao> a owl:Ontology ;
+    rdfs:label "蜀道非物质文化遗产知识图谱本体"@zh ;
+    rdfs:comment "四层本体：天府文化区域—蜀道线路—非遗项目—知识要素。节点与关系由 data/processed/clean 的清洗产物导出，关系区分 fact（事实）与 candidate（候选）。"@zh .
+
+#############################################################################
+# 一、类（四层本体）
+#############################################################################
+
+shudao:TianfuCultureRegion a owl:Class ;
+    rdfs:label "天府文化区域"@zh ;
+    rdfs:comment "第 0 层：宏观文化区域，是蜀道线路与非遗项目的语义上位。"@zh .
+
+shudao:ShudaoLine a owl:Class ;
+    rdfs:label "蜀道线路"@zh ;
+    rdfs:comment "第 1 层：金牛道、米仓道、阴平道、荔枝道，表达线性遗产的连续性。"@zh .
+
+shudao:LineNode a owl:Class ;
+    rdfs:label "线路节点"@zh ;
+    rdfs:comment "第 1 层：关隘、驿铺、栈道段、古柏群、渡口等线路上的公开地点。"@zh .
+
+shudao:ICHProject a owl:Class ;
+    rdfs:label "非遗项目"@zh ;
+    rdfs:comment "第 2 层：按项目编号或名称聚合后的主项目。"@zh .
+
+shudao:ProjectItem a owl:Class ;
+    rdfs:label "子项"@zh ;
+    rdfs:comment "第 2 层：名录中的一条申报地区/单位记录。"@zh .
+
+shudao:Inheritor a owl:Class ;
+    rdfs:label "传承人"@zh ;
+    rdfs:comment "第 3 层：以姓名、关联项目与地区消歧后的代表性传承人。"@zh .
+
+shudao:Category a owl:Class ;
+    rdfs:label "类别"@zh ;
+    rdfs:comment "第 3 层：十大门类归一后的知识要素。"@zh .
+
+shudao:Batch a owl:Class ;
+    rdfs:label "批次"@zh ;
+    rdfs:comment "第 3 层：层级与批次组合，如“国家级第一批”。"@zh .
+
+shudao:Region a owl:Class ;
+    rdfs:label "地区"@zh ;
+    rdfs:comment "第 3 层：省、市、县三级行政区节点。"@zh .
+
+shudao:ProtectionUnit a owl:Class ;
+    rdfs:label "保护单位"@zh ;
+    rdfs:comment "第 3 层：名录中的项目保护单位。"@zh .
+
+#############################################################################
+# 二、对象属性（关系）
+#############################################################################
+
+shudao:contains a owl:ObjectProperty ;
+    rdfs:label "包含"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( shudao:TianfuCultureRegion shudao:ShudaoLine shudao:ICHProject shudao:Region ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( shudao:ShudaoLine shudao:LineNode shudao:ProjectItem shudao:Region ) ] ;
+    rdfs:comment "区域包含线路、线路包含节点、项目包含子项、上级地区包含下级地区。"@zh ;
+    owl:inverseOf shudao:belongsTo .
+
+shudao:belongsTo a owl:ObjectProperty ;
+    rdfs:label "属于"@zh ;
+    rdfs:comment "项目或子项属于某一类别；亦作为 contains 的逆关系。"@zh .
+
+shudao:publishedIn a owl:ObjectProperty ;
+    rdfs:label "公布于"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( shudao:ICHProject shudao:ProjectItem ) ] ;
+    rdfs:range shudao:Batch ;
+    rdfs:comment "项目或子项公布于某一层级与批次。"@zh .
+
+shudao:locatedIn a owl:ObjectProperty ;
+    rdfs:label "位于"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( shudao:ICHProject shudao:ProjectItem shudao:Inheritor ) ] ;
+    rdfs:range shudao:Region ;
+    rdfs:comment "项目、子项或传承人的申报地区归属。region_source=protection_unit 的情形标记为 candidate。"@zh .
+
+shudao:inherits a owl:ObjectProperty ;
+    rdfs:label "传承"@zh ;
+    rdfs:domain shudao:Inheritor ;
+    rdfs:range shudao:ICHProject ;
+    rdfs:comment "传承人传承某一非遗项目。"@zh .
+
+shudao:masters a owl:ObjectProperty ;
+    rdfs:label "掌握"@zh ;
+    rdfs:domain shudao:Inheritor ;
+    rdfs:range shudao:Category ;
+    rdfs:comment "传承人所属门类。"@zh .
+
+shudao:distributedOn a owl:ObjectProperty ;
+    rdfs:label "分布于"@zh ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( shudao:ICHProject shudao:ProjectItem ) ] ;
+    rdfs:range shudao:ShudaoLine ;
+    rdfs:comment "项目或子项归属某条蜀道线路；市域主线路兜底判定标记为 candidate。"@zh .
+
+shudao:relatedTo a owl:ObjectProperty ;
+    rdfs:label "关联"@zh ;
+    rdfs:comment "子项与线路节点同属一个县区且同属一条线路。"@zh .
+
+shudao:nearby a owl:ObjectProperty ;
+    rdfs:label "邻近"@zh ;
+    rdfs:domain shudao:ProjectItem ;
+    rdfs:range shudao:LineNode ;
+    rdfs:comment "同市且距离 ≤25km 的弱空间关联，固定标记为 candidate。"@zh .
+
+shudao:adjacentTo a owl:ObjectProperty ;
+    rdfs:label "相邻"@zh ;
+    rdfs:domain shudao:LineNode ;
+    rdfs:range shudao:LineNode ;
+    rdfs:comment "同一线路上按 seq 相邻的节点，可附带 distance_km。"@zh .
+
+shudao:protects a owl:ObjectProperty ;
+    rdfs:label "保护"@zh ;
+    rdfs:domain shudao:ProtectionUnit ;
+    rdfs:range shudao:ProjectItem ;
+    rdfs:comment "保护单位保护某一子项。"@zh .
+
+shudao:sameAsEntity a owl:ObjectProperty ;
+    rdfs:label "同义于"@zh ;
+    rdfs:comment "跨层级或跨源的精确实体对齐，属事实关系。"@zh .
+
+shudao:candidateSameAs a owl:ObjectProperty ;
+    rdfs:label "候选同义"@zh ;
+    rdfs:comment "名称相似度不足的模糊对齐，属候选关系，不进入评测集标准答案。"@zh .
+
+#############################################################################
+# 三、数据属性
+#############################################################################
+
+shudao:name a owl:DatatypeProperty ; rdfs:label "名称"@zh ; rdfs:range xsd:string .
+shudao:fullName a owl:DatatypeProperty ; rdfs:label "完整名称"@zh ; rdfs:range xsd:string .
+shudao:nodeType a owl:DatatypeProperty ; rdfs:label "节点类型"@zh ; rdfs:range xsd:string .
+shudao:level a owl:DatatypeProperty ; rdfs:label "层级"@zh ; rdfs:range xsd:string .
+shudao:category a owl:DatatypeProperty ; rdfs:label "类别"@zh ; rdfs:range xsd:string .
+shudao:batch a owl:DatatypeProperty ; rdfs:label "批次"@zh ; rdfs:range xsd:string .
+shudao:batchYear a owl:DatatypeProperty ; rdfs:label "批次年份"@zh ; rdfs:range xsd:string .
+shudao:code a owl:DatatypeProperty ; rdfs:label "项目编号"@zh ; rdfs:range xsd:string .
+shudao:province a owl:DatatypeProperty ; rdfs:label "省"@zh ; rdfs:range xsd:string .
+shudao:city a owl:DatatypeProperty ; rdfs:label "市"@zh ; rdfs:range xsd:string .
+shudao:county a owl:DatatypeProperty ; rdfs:label "县区"@zh ; rdfs:range xsd:string .
+shudao:latitude a owl:DatatypeProperty ; rdfs:label "纬度"@zh ; rdfs:range xsd:double .
+shudao:longitude a owl:DatatypeProperty ; rdfs:label "经度"@zh ; rdfs:range xsd:double .
+shudao:sourceQuality a owl:DatatypeProperty ; rdfs:label "来源层级"@zh ; rdfs:range xsd:string .
+shudao:hasContent a owl:DatatypeProperty ; rdfs:label "是否有正文"@zh ; rdfs:range xsd:boolean .
+shudao:openkgId a owl:DatatypeProperty ; rdfs:label "OpenKG 实体标识"@zh ; rdfs:range xsd:string .
+shudao:distanceKm a owl:DatatypeProperty ; rdfs:label "距离（公里）"@zh ; rdfs:range xsd:double .
+
+shudao:relationClass a owl:DatatypeProperty ;
+    rdfs:label "关系类别"@zh ;
+    rdfs:range xsd:string ;
+    rdfs:comment "取值 fact 或 candidate；candidate 表示启发式候选关系，需人工复核。"@zh .
+
+shudao:confidence a owl:DatatypeProperty ; rdfs:label "置信度"@zh ; rdfs:range xsd:double .
+shudao:sourceFile a owl:DatatypeProperty ; rdfs:label "来源文件"@zh ; rdfs:range xsd:string .
+shudao:sourceId a owl:DatatypeProperty ; rdfs:label "来源记录标识"@zh ; rdfs:range xsd:string .
+shudao:sourceUrl a owl:DatatypeProperty ; rdfs:label "来源链接"@zh ; rdfs:range xsd:string .
+shudao:evidence a owl:DatatypeProperty ; rdfs:label "证据"@zh ; rdfs:range xsd:string .

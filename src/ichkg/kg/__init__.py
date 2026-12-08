@@ -1,0 +1,17 @@
+from .schema import (
+    ENTITY_TYPES,
+    MODEL_LEVELS,
+    RELATION_CLASSES,
+    RELATION_TYPES,
+    SHUDAO_LINES,
+    SOURCE_PRIORITY,
+)
+
+__all__ = [
+    "ENTITY_TYPES",
+    "MODEL_LEVELS",
+    "RELATION_CLASSES",
+    "RELATION_TYPES",
+    "SHUDAO_LINES",
+    "SOURCE_PRIORITY",
+]

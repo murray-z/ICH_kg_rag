@@ -1,0 +1,9 @@
+data_dir: data
+log_level: INFO
+
+http:
+  user_agent: "ICH-KG-RAG/0.1 (academic research; contact: 1210181275@qq.com)"
+  timeout: 30
+  rate_limit_per_host: 1.0
+  max_retries: 3
+  backoff_base: 1.5

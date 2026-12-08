@@ -1,0 +1,129 @@
+# 公开数据源登记表
+# kind: file（直接文件）| html_list（列表页）| html_detail（详情页）| api | manual（申请/线下）
+# enabled: 仅启用已实现适配器的数据源
+sources:
+  - id: openkg_ich
+    name: OpenKG 中国非物质文化遗产知识图谱
+    url: http://data.openkg.cn/dataset/china-intangible-cultural-heritage-kg
+    kind: file
+    enabled: true
+    priority: 1
+    license: Other (Open)，原始数据版权归 CnOpenData
+    notes: nodes.csv 与 relationships.csv，已验证可直接下载
+
+  - id: ihchina_projects
+    name: 中国非物质文化遗产网·国家级项目名录
+    url: https://www.ihchina.cn/project.html
+    kind: api
+    enabled: true
+    priority: 1
+    license: 政府公开信息，注明来源
+    notes: getProject.html?category_id=16，共 3610 条，含项目简介
+
+  - id: ihchina_inheritors
+    name: 中国非物质文化遗产网·国家级代表性传承人
+    url: https://www.ihchina.cn/representative.html
+    kind: api
+    enabled: true
+    priority: 1
+    license: 政府公开信息，注明来源
+    notes: art/representative.html，共 3995 条
+
+  - id: scgov_provincial
+    name: 四川省省级非遗名录（第一至七批）
+    url: https://www.sc.gov.cn/
+    kind: file
+    enabled: true
+    priority: 1
+    license: 政府公开信息
+    notes: 第一批网页表格 189 项；第二批 Word 137 项；第三批 Word 89 项；第五批 docx 52 项；第六批 207+127 项，第七批 68+39 项；第四批官方附件为 CEB/扫描件，暂无可靠文本层；第四批 36 项主项与 26 项扩展由 supplementary_projects.jsonl 作为二手补充层导入（带 source_url/evidence/confidence）
+
+  - id: guangyuan_municipal
+    name: 广元市市级非遗名录（已接入第六、七批）
+    url: http://swglj.cngy.gov.cn/
+    kind: html_list
+    enabled: true
+    priority: 1
+    license: 政府公开信息
+    notes: 全市非遗 297 项；官网仅公开第六、七批名录正文；第 1-5 批原始公告未公开，由 supplementary_projects.jsonl 按 2016 统计表、2018 年第五批报道与 2021 扩展通知整理为二手补充层（带 source_url/evidence/confidence）
+
+  - id: hanzhong_municipal
+    name: 汉中市市级非遗名录（第一至五批）
+    url: http://www.hanzhong.gov.cn/
+    kind: html_detail
+    enabled: true
+    priority: 2
+    license: 政府公开信息
+    notes: 第一批 34 项、第二批 25 项（段落连写）、第三批 13 项、第四批 10 项、第五批 9 项
+
+  - id: shudao_content
+    name: 蜀道走廊项目正文补充源
+    url: http://scdfz.sc.gov.cn/scyx/scfy
+    kind: html_list
+    enabled: true
+    priority: 2
+    license: 政府公开信息，注明来源
+    notes: 四川省情网《四川非遗》文章与广元市档案馆民俗文化展览；仅提供项目介绍正文，按项目专名匹配后作为二手内容层，不改动官方名录字段
+
+  - id: guangyuan_wglj_content
+    name: 广元市文广旅局项目介绍
+    url: https://swglj.cngy.gov.cn/new/list/20190903113705231.html
+    kind: html_list
+    enabled: true
+    priority: 2
+    license: 政府公开信息，注明来源
+    notes: 广元市文化广电旅游局“文旅资源”栏目下的市级/省级非物质文化遗产项目介绍；仅提供项目正文，按项目专名匹配，不覆盖官方名录字段
+
+  - id: guangyuan_news_content
+    name: 广元新闻网非遗主题报道
+    url: http://www.gyxww.cn/search/
+    kind: html_list
+    enabled: true
+    priority: 3
+    license: 公开网站，注明来源
+    notes: 站内检索“非遗/非物质文化遗产/蜀道文化/民俗”主题报道，正文为新闻或专题稿，仅作正文补充层；记录不标注地区，由清洗层按项目名与地区一致性校验匹配
+
+  - id: shaanxi_sxfycc_content
+    name: 陕西省非物质文化遗产网·非遗智库
+    url: https://www.sxfycc.com/home/Index/library.html
+    kind: html_list
+    enabled: true
+    priority: 2
+    license: 公开网站，注明来源
+    notes: 陕西省非物质文化遗产网“非遗智库”按项目收录遗产类别/级别/编号/申报单位与项目正文，覆盖国家级、省级、市级项目；仅作正文补充层，按项目专名匹配，不覆盖官方名录字段
+
+  - id: unesco_dive
+    name: UNESCO Dive into Intangible Cultural Heritage
+    url: https://ich.unesco.org/
+    kind: file
+    enabled: false
+    priority: 3
+    license: Open science
+    notes: 全球名录 JSON 图，作国际对照
+
+  - id: ncdc_yellowriver
+    name: 黄河流域非遗资源数据集
+    url: http://www.ncdc.ac.cn/
+    kind: manual
+    enabled: false
+    priority: 4
+    license: 申请获取
+    notes: DOI 10.12072/ncdc.nieer.db7065.2026，仅作方法论参照
+
+  - id: shudao_books
+    name: 《中国蜀道》丛书与《蜀道文献选编》
+    url: https://www.sdwh.cwnu.edu.cn/
+    kind: manual
+    enabled: false
+    priority: 2
+    license: 受版权保护
+    notes: 仅摘录引用，不整本入库
+
+  - id: fieldwork
+    name: 田野调查与访谈
+    url: ""
+    kind: manual
+    enabled: false
+    priority: 1
+    license: 需签署知情同意与授权书
+    notes: 传承人口述、讲解员访谈、展陈文本
