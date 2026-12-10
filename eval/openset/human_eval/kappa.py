@@ -74,10 +74,28 @@ def load_scores(path: Path) -> tuple[dict[str, int], dict[str, dict]]:
     return scores, meta
 
 
+def gwet_ac1(a: list[int], b: list[int]) -> float | None:
+    """Gwet's AC1，在评分高度集中时比 Cohen's κ 更稳定。"""
+    n = len(a)
+    if n == 0:
+        return None
+    observed = sum(x == y for x, y in zip(a, b)) / n
+    counts = Counter(a) + Counter(b)
+    q = len(CATS)
+    pi = {c: counts[c] / (2 * n) for c in CATS}
+    expected = sum(pi[c] * (1 - pi[c]) for c in CATS) / (q - 1) if q > 1 else 0
+    if expected >= 1:
+        return None
+    return round((observed - expected) / (1 - expected), 4)
+
+
 def kappa_stats(a: list[int], b: list[int]) -> dict:
     n = len(a)
     if n == 0:
-        return {"n": 0, "observed_agreement": 0, "expected_agreement": 0, "cohen_kappa": None}
+        return {
+            "n": 0, "observed_agreement": 0, "expected_agreement": 0,
+            "cohen_kappa": None, "gwet_ac1": None,
+        }
     observed = sum(x == y for x, y in zip(a, b)) / n
     count_a = Counter(a)
     count_b = Counter(b)
@@ -88,6 +106,7 @@ def kappa_stats(a: list[int], b: list[int]) -> dict:
         "observed_agreement": round(observed, 4),
         "expected_agreement": round(expected, 4),
         "cohen_kappa": round(value, 4) if value is not None else None,
+        "gwet_ac1": gwet_ac1(a, b),
     }
 
 
@@ -191,6 +210,7 @@ def main() -> None:
     print(f"实际一致率：{report['observed_agreement']:.2%}")
     print(f"期望一致率：{report['expected_agreement']:.2%}")
     print(f"Cohen's κ：{report['cohen_kappa']}（{report['interpretation']}）")
+    print(f"Gwet's AC1：{report['gwet_ac1']}")
     print(f"线性加权 κ：{report['linear_weighted_kappa']}")
     print(f"二次加权 κ：{report['quadratic_weighted_kappa']}")
     print(f"分歧题：{len(disagreements)} 道")
