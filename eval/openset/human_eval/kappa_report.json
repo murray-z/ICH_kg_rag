@@ -1,0 +1,100 @@
+{
+  "n": 36,
+  "observed_agreement": 0.8889,
+  "expected_agreement": 0.5856,
+  "cohen_kappa": 0.7318,
+  "gwet_ac1": 0.8601,
+  "linear_weighted_kappa": 0.7196,
+  "quadratic_weighted_kappa": 0.7042,
+  "interpretation": "较好，可在论文中报告",
+  "confusion": {
+    "0->0": 1,
+    "0->1": 0,
+    "0->2": 0,
+    "1->0": 1,
+    "1->1": 6,
+    "1->2": 2,
+    "2->0": 1,
+    "2->1": 0,
+    "2->2": 25
+  },
+  "by_type": {
+    "comparison": {
+      "n": 5,
+      "observed_agreement": 1.0,
+      "expected_agreement": 1.0,
+      "cohen_kappa": null,
+      "gwet_ac1": 1.0,
+      "linear_weighted_kappa": null,
+      "quadratic_weighted_kappa": null
+    },
+    "line_category": {
+      "n": 8,
+      "observed_agreement": 0.75,
+      "expected_agreement": 0.375,
+      "cohen_kappa": 0.6,
+      "gwet_ac1": 0.6384,
+      "linear_weighted_kappa": 0.5385,
+      "quadratic_weighted_kappa": 0.4737
+    },
+    "line_stat": {
+      "n": 4,
+      "observed_agreement": 0.75,
+      "expected_agreement": 0.75,
+      "cohen_kappa": 0.0,
+      "gwet_ac1": 0.7193,
+      "linear_weighted_kappa": 0.0,
+      "quadratic_weighted_kappa": 0.0
+    },
+    "profile": {
+      "n": 15,
+      "observed_agreement": 0.9333,
+      "expected_agreement": 0.76,
+      "cohen_kappa": 0.7222,
+      "gwet_ac1": 0.9243,
+      "linear_weighted_kappa": 0.7761,
+      "quadratic_weighted_kappa": 0.8387
+    },
+    "region": {
+      "n": 4,
+      "observed_agreement": 1.0,
+      "expected_agreement": 1.0,
+      "cohen_kappa": null,
+      "gwet_ac1": 1.0,
+      "linear_weighted_kappa": null,
+      "quadratic_weighted_kappa": null
+    }
+  },
+  "disagreements": [
+    {
+      "id": "o001",
+      "type": "profile",
+      "question": "请从级别、类别、批次、申报地区和蜀道线路五个方面介绍《四川评书》。",
+      "rater_a": 1,
+      "rater_b": 0
+    },
+    {
+      "id": "o016",
+      "type": "line_stat",
+      "question": "蜀道金牛道沿线一共关联多少个非遗项目？数量最多的类别是什么？请列举 3 个代表项目。",
+      "rater_a": 1,
+      "rater_b": 2
+    },
+    {
+      "id": "o023",
+      "type": "line_category",
+      "question": "请列举蜀道米仓道沿线 3 至 5 个传统戏剧类非遗项目。",
+      "rater_a": 1,
+      "rater_b": 2
+    },
+    {
+      "id": "o026",
+      "type": "line_category",
+      "question": "请列举蜀道荔枝道沿线 3 至 5 个传统技艺类非遗项目。",
+      "rater_a": 2,
+      "rater_b": 0
+    }
+  ],
+  "rater_a": "eval/openset/human_eval/rater_A.csv",
+  "rater_b": "eval/openset/human_eval/rater_B.csv"
+}
